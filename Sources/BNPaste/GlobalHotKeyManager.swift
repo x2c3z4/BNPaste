@@ -2,7 +2,7 @@ import BNPasteCore
 import Carbon
 import Foundation
 
-enum HotKeyAction: UInt32, CaseIterable {
+enum HotKeyAction: UInt32, CaseIterable, Sendable {
     case capture = 1
     case paste = 2
     case togglePins = 3
@@ -129,7 +129,9 @@ final class GlobalHotKeyManager {
                 let manager = Unmanaged<GlobalHotKeyManager>.fromOpaque(pointer).takeUnretainedValue()
                 let rawAction = hotKeyID.id
                 DispatchQueue.main.async {
-                    manager.dispatchHotKey(rawID: rawAction)
+                    MainActor.assumeIsolated {
+                        manager.dispatchHotKey(rawID: rawAction)
+                    }
                 }
                 return noErr
             },

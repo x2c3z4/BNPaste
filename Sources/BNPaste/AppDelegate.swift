@@ -557,14 +557,16 @@ final class AppDelegate: NSObject,
         if let deferredAction = pendingMenuHotKeyAction {
             pendingMenuHotKeyAction = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
-                guard let self else { return }
-                switch deferredAction {
-                case .capture:
-                    self.startScreenshotCapture()
-                case .paste:
-                    self.handlePasteAction()
-                case .togglePins:
-                    self.toggleAllPinsVisibility()
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    switch deferredAction {
+                    case .capture:
+                        self.startScreenshotCapture()
+                    case .paste:
+                        self.handlePasteAction()
+                    case .togglePins:
+                        self.toggleAllPinsVisibility()
+                    }
                 }
             }
         }
@@ -623,7 +625,9 @@ final class AppDelegate: NSObject,
 
     @objc private func menuStartCapture() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
-            self?.startScreenshotCapture()
+            MainActor.assumeIsolated {
+                self?.startScreenshotCapture()
+            }
         }
     }
 

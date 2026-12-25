@@ -31,6 +31,13 @@ enum ScreenCaptureError: LocalizedError {
 
 @MainActor
 final class ScreenCaptureService {
+    private struct ScreenDescriptor: Sendable {
+        let displayID: CGDirectDisplayID
+        let frame: CGRect
+        let scaleFactor: CGFloat
+        let localWindowRects: [CGRect]
+    }
+
     func hasScreenCapturePermission() -> Bool {
         CGPreflightScreenCaptureAccess()
     }
@@ -64,13 +71,6 @@ final class ScreenCaptureService {
 
         let rawWindowBounds = Self.visibleOnScreenWindowBounds(excludingWindowNumbers: excludingWindowNumbers)
 
-        struct ScreenDescriptor: Sendable {
-            let displayID: CGDirectDisplayID
-            let frame: CGRect
-            let scaleFactor: CGFloat
-            let localWindowRects: [CGRect]
-        }
-
         let descriptors: [ScreenDescriptor] = screens.compactMap { screen in
             guard let displayNumber = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else {
                 return nil
@@ -100,6 +100,16 @@ final class ScreenCaptureService {
             )
         }
 
+        return try await Self.captureSnapshots(
+            for: descriptors,
+            excludingWindowNumbers: excludingWindowNumbers
+        )
+    }
+
+    private nonisolated static func captureSnapshots(
+        for descriptors: [ScreenDescriptor],
+        excludingWindowNumbers: Set<Int>
+    ) async throws -> [CapturedDisplaySnapshot] {
         let content: SCShareableContent
         do {
             content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)

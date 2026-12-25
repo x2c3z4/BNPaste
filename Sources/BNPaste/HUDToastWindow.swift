@@ -6,12 +6,12 @@ final class HUDToastManager {
     static let shared = HUDToastManager()
     private var panel: NSPanel?
     private var label: NSTextField?
-    private var hideWorkItem: DispatchWorkItem?
+    private var hideTask: Task<Void, Never>?
 
     private init() {}
 
     func show(message: String, duration: TimeInterval = 1.35, nearPoint: CGPoint? = nil) {
-        hideWorkItem?.cancel()
+        hideTask?.cancel()
 
         let hudPanel = ensurePanel()
         guard let hudLabel = label else { return }
@@ -48,8 +48,10 @@ final class HUDToastManager {
             hudPanel.animator().alphaValue = 1.0
         }
 
-        let workItem = DispatchWorkItem { [weak self] in
-            guard let self, let activePanel = self.panel else { return }
+        let durationNanoseconds = UInt64(max(0.05, duration) * 1_000_000_000)
+        hideTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: durationNanoseconds)
+            guard !Task.isCancelled, let self, let activePanel = self.panel else { return }
             NSAnimationContext.runAnimationGroup({ animationContext in
                 animationContext.duration = 0.22
                 activePanel.animator().alphaValue = 0
@@ -61,8 +63,6 @@ final class HUDToastManager {
                 }
             })
         }
-        hideWorkItem = workItem
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: workItem)
     }
 
     private func ensurePanel() -> NSPanel {

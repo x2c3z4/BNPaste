@@ -18,7 +18,7 @@ public struct CompositedImageResult: Sendable {
 }
 
 public enum ImageCompositor {
-    private static let sharedCIContext: CIContext = CIContext(
+    private nonisolated(unsafe) static let sharedCIContext: CIContext = CIContext(
         options: [
             .useSoftwareRenderer: false,
             .cacheIntermediates: false
