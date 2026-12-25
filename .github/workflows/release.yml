@@ -2,6 +2,8 @@ name: Build and Release DMG
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -17,12 +19,37 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run unit tests
-        run: swift test --scratch-path /tmp/bnpaste-build
+        run: |
+          set -uo pipefail
+          swift --version
+          xcodebuild -version || true
+          if ! swift test --scratch-path /tmp/bnpaste-build > /tmp/test.log 2>&1; then
+            cat /tmp/test.log
+            grep -E 'error:|failed|Fatal error' /tmp/test.log | head -n 8 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            if ! grep -Eq 'error:|failed|Fatal error' /tmp/test.log; then
+              tail -n 8 /tmp/test.log | while IFS= read -r line; do
+                echo "::error::${line}"
+              done
+            fi
+            exit 1
+          fi
+          cat /tmp/test.log
 
       - name: Build and package DMG
         env:
           SIGN_IDENTITY: "-"
-        run: ./scripts/build_dmg.sh
+        run: |
+          set -uo pipefail
+          if ! ./scripts/build_dmg.sh > /tmp/build.log 2>&1; then
+            cat /tmp/build.log
+            tail -n 10 /tmp/build.log | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
+          cat /tmp/build.log
 
       - name: Verify mounted DMG and compute checksum
         run: |
