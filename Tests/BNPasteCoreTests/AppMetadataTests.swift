@@ -12,9 +12,9 @@ final class AppMetadataTests: XCTestCase {
         XCTAssertEqual(info.appName, "BNPaste")
         XCTAssertEqual(info.shortVersion, "1.0.9")
         XCTAssertEqual(info.buildNumber, "10")
-        XCTAssertEqual(info.author, "fengli")
+        XCTAssertEqual(info.author, "x2c3z4")
         XCTAssertEqual(info.versionDisplayText, "版本 1.0.9")
-        XCTAssertEqual(info.authorDisplayText, "作者：fengli")
+        XCTAssertEqual(info.authorDisplayText, "作者：x2c3z4")
     }
 
     func testAppAboutInfoFallbackWhenDictionaryMissing() {
@@ -22,6 +22,6 @@ final class AppMetadataTests: XCTestCase {
 
         XCTAssertEqual(info.appName, "BNPaste")
         XCTAssertEqual(info.versionDisplayText, "版本 1.0.9")
-        XCTAssertEqual(info.authorDisplayText, "作者：fengli")
+        XCTAssertEqual(info.authorDisplayText, "作者：x2c3z4")
     }
 }

@@ -32,7 +32,7 @@ public struct AppAboutInfo: Equatable, Sendable {
     public static func from(
         infoDictionary: [String: Any]?,
         defaultVersion: String = "1.0.9",
-        author: String = "fengli"
+        author: String = "x2c3z4"
     ) -> AppAboutInfo {
         let resolvedName = (infoDictionary?["CFBundleDisplayName"] as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
