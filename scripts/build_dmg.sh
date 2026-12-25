@@ -213,13 +213,25 @@ xattr -cr "${DMG_STAGING}/${APP_NAME}.app"
 codesign --verify --deep --strict "${DMG_STAGING}/${APP_NAME}.app"
 ln -s /Applications "${DMG_STAGING}/Applications"
 
-hdiutil create \
-  -volname "${APP_NAME}" \
-  -srcfolder "${DMG_STAGING}" \
-  -ov \
-  -format UDZO \
-  -imagekey zlib-level=9 \
-  "${STAGE_DMG}"
+hdiutil_ok=0
+for attempt in 1 2 3; do
+  if hdiutil create \
+    -volname "${APP_NAME}" \
+    -srcfolder "${DMG_STAGING}" \
+    -ov \
+    -format UDZO \
+    -imagekey zlib-level=9 \
+    "${STAGE_DMG}"; then
+    hdiutil_ok=1
+    break
+  fi
+  echo "==> hdiutil create busy (attempt ${attempt}/3), retrying..." >&2
+  sleep 2
+done
+if [[ "${hdiutil_ok}" -ne 1 ]]; then
+  echo "Error: hdiutil create failed after 3 attempts." >&2
+  exit 1
+fi
 
 echo "==> Verifying ${STAGE_DMG}..."
 hdiutil verify "${STAGE_DMG}"
